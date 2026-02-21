@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - Gifted SKB 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root { --c-cyan: #06B6D4; --c-purple: #A855F7; --bg: #030712; --glass: rgba(255, 255, 255, 0.03); --line: rgba(255, 255, 255, 0.1); }
+    
+    /* บังคับให้หน้าจอไม่เลื่อนลง (No Scroll) ในหน้าจอมาตรฐาน */
+    html, body { height: 100%; overflow: hidden; background: var(--bg); color: #fff; font-family: 'Kanit', sans-serif; margin: 0; }
+
+    .navbar { display: flex; align-items: center; justify-content: space-between; padding: 8px 25px; background: rgba(10, 14, 28, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); height: 60px; box-sizing: border-box; }
+    .nav-left { display: flex; gap: 10px; flex: 1; }
+    .nav-logo { height: 30px; border-radius: 4px; }
+    .nav-center { flex: 2; text-align: center; }
+    .brand-title { font-weight: 800; font-size: 1rem; margin: 0; color: #fff; }
+    .nav-right { display: flex; gap: 12px; flex: 1; justify-content: flex-end; }
+    .menu-item { text-decoration: none; color: rgba(255, 255, 255, 0.6); font-size: 0.8rem; padding: 4px 8px; transition: 0.3s; }
+    .menu-item.active { color: var(--c-cyan); background: rgba(6, 182, 212, 0.1); border-radius: 5px; }
+    .menu-item.print-btn { color: #fbbf24; font-weight: 600; }
+
+    .dashboard-container { display: flex; flex-direction: column; height: calc(100vh - 60px); padding: 20px; box-sizing: border-box; gap: 20px; }
+
+    /* ส่วนบน: Hero Score & Best Experience */
+    .top-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; height: 35%; }
+    
+    .hero-card { background: var(--glass); border: 1px solid var(--line); border-radius: 25px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; transition: 0.4s; }
+    .main-score { font-size: 6rem; font-weight: 800; color: #fff; text-shadow: 0 0 20px var(--c-cyan), 0 0 40px var(--c-cyan); line-height: 1; margin: 5px 0; }
+    .label { opacity: 0.6; font-size: 0.9rem; letter-spacing: 1px; }
+
+    .flash-card { background: var(--glass); border: 1px solid var(--line); border-radius: 25px; padding: 20px; text-align: center; display: flex; flex-direction: column; justify-content: center; transition: 0.4s; }
+    .flash-card:hover, .hero-card:hover { transform: scale(1.02); border-color: var(--c-purple); box-shadow: 0 0 30px rgba(168, 85, 247, 0.2); }
+    .neon-text { font-size: 3.5rem; font-weight: 800; color: #fff; text-shadow: 0 0 15px var(--c-purple); margin: 5px 0; }
+
+    /* ส่วนล่าง: กราฟแท่ง */
+    .bottom-row { height: 65%; background: var(--glass); border: 1px solid var(--line); border-radius: 25px; padding: 20px; box-sizing: border-box; position: relative; }
+    .chart-container { position: relative; height: 90%; width: 100%; }
+
+    @media (max-width: 900px) {
+      html, body { overflow: auto; height: auto; }
+      .dashboard-container { height: auto; }
+      .top-row { grid-template-columns: 1fr; height: auto; }
+      .bottom-row { height: 400px; }
+      .main-score { font-size: 4rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-left">
+      <img src="https://drive.google.com/thumbnail?id=1Ylg2H7pNkYpG4PfQFdF9HHOg9lvjXSNa&sz=w500" class="nav-logo">
+      <img src="https://drive.google.com/thumbnail?id=1Oxh5LnWxPBByhBGyb2oEryMQeBKX3Tkf&sz=w500" class="nav-logo">
+    </div>
+    <div class="nav-center">
+      <h1 class="brand-title">DASHBOARD สรุปภาพรวมโครงการ Gifted on Chiang-Mai 2026</h1>
+    </div>
+    <div class="nav-right">
+      <a href="survey.html" class="menu-item">แบบประเมิน</a>
+      <a href="report.html" class="menu-item">รายงานสรุป</a>
+      <a href="dashboard.html" class="menu-item active">Dashboard</a>
+      <a href="export.html" class="menu-item print-btn">Print to PDF</a>
+    </div>
+  </nav>
+
+  <div class="dashboard-container">
+    <div class="top-row">
+      <div class="hero-card">
+        <div class="label">ความพึงพอใจตลอดโครงการ</div>
+        <div class="main-score" id="totalPercent">0.0%</div>
+        <div style="opacity:0.4; font-size:0.7rem;">สรุปผล ณ โรงเรียนชลบุรี "สุขบท"</div>
+      </div>
+      
+      <div class="flash-card">
+        <div class="label">⭐ สิ่งที่ชอบที่สุดในโครงการ</div>
+        <h2 id="bestCatName" style="margin:5px 0; font-size: 1.5rem; color: var(--c-cyan);">กำลังโหลด...</h2>
+        <div class="neon-text" id="bestCatScore">0.0%</div>
+      </div>
+    </div>
+
+    <div class="bottom-row">
+      <div class="label" style="margin-bottom:10px;">📊 สรุปความพึงพอใจแยกตามหมวดหมู่กิจกรรม</div>
+      <div class="chart-container">
+        <canvas id="myChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbzZnMqcualHUxi9Q0xiq-HZS363dRtS-NDQogFYGu_C9NvhLP3AMcc7lbTCD9ryv3k3Og/exec";
+
+  // ฟังก์ชันเอฟเฟกต์ตัวเลขวิ่ง (CountUp Animation)
+  function animateValue(id, start, end, duration) {
+    const obj = document.getElementById(id);
+    let startTimestamp = null;
+    const step = (timestamp) => {
+      if (!startTimestamp) startTimestamp = timestamp;
+      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+      const currentVal = (progress * (end - start) + start).toFixed(1);
+      obj.innerHTML = currentVal + "%";
+      if (progress < 1) window.requestAnimationFrame(step);
+    };
+    window.requestAnimationFrame(step);
+  }
+
+  async function loadDashboard() {
+    try {
+      const res = await fetch(API_URL);
+      const rows = await res.json();
+      const dataRows = rows.slice(1);
+      
+      const categories = [
+        { name: "🏠 ทั่วไป", cols: [1,2,3,4] },
+        { name: "🌸 ราชพฤกษ์", cols: [5,6,7] },
+        { name: "🌿 พฤกษศาสตร์", cols: [8,9,10] },
+        { name: "🔭 NARIT", cols: [11,12,13] },
+        { name: "🎢 โป่งแยง", cols: [14,15,16] }
+      ];
+
+      let totalAll = 0, best = { name: '', score: 0 }, chartLabels = [], chartData = [];
+
+      categories.forEach(cat => {
+        let sum = 0, count = 0;
+        dataRows.forEach(row => {
+          cat.cols.forEach(idx => { if(row[idx]) { sum += Number(row[idx]); count++; } });
+        });
+        let percent = (sum / count / 5) * 100;
+        totalAll += percent;
+        chartLabels.push(cat.name);
+        chartData.push(percent.toFixed(1));
+        if(percent > best.score) best = { name: cat.name.split(' ')[1], score: percent };
+      });
+
+      // เรียกใช้เอฟเฟกต์ตัวเลขวิ่ง
+      const finalScore = totalAll / categories.length;
+      animateValue("totalPercent", 0, finalScore, 2000);
+      document.getElementById('bestCatName').innerText = best.name;
+      animateValue("bestCatScore", 0, best.score, 2000);
+
+      // สร้างกราฟพร้อม Animation
+      const ctx = document.getElementById('myChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: chartLabels,
+          datasets: [{
+            data: chartData,
+            backgroundColor: 'rgba(6, 182, 212, 0.4)',
+            borderColor: '#06B6D4',
+            borderWidth: 2,
+            borderRadius: 12,
+            hoverBackgroundColor: '#A855F7'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 2500, easing: 'easeOutQuart' }, // เอฟเฟกต์กราฟค่อยๆ พุ่งขึ้น
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, max: 100, ticks: { color: 'rgba(255,255,255,0.5)', font: { size: 12 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            x: { ticks: { color: '#fff', font: { size: 14, weight: 'bold' } }, grid: { display: false } }
+          }
+        }
+      });
+    } catch (e) { console.error("Error loading data"); }
+  }
+  window.onload = loadDashboard;
+</script>
+</body>
+</html>

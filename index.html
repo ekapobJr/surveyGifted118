@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impact Insights | Gifted SKB 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --c-cyan: #06B6D4; --c-purple: #A855F7; --bg: #030712; }
+        body { margin: 0; font-family: 'Kanit', sans-serif; background-color: var(--bg); color: #fff; height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; position: relative; }
+
+        /* --- Digital Particles Effect --- */
+        @keyframes float { 0% { transform: translateY(0); opacity: 0; } 50% { opacity: 0.6; } 100% { transform: translateY(-100vh); opacity: 0; } }
+        .particle { position: absolute; bottom: -5%; background: var(--c-cyan); border-radius: 50%; pointer-events: none; z-index: 1; filter: blur(1px); animation: float linear infinite; }
+
+        .preload-container { text-align: center; z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 25px; }
+        .fade-item { opacity: 0; transform: translateY(20px); animation: fadeInUp 1s ease forwards; }
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+
+        .step-1 { animation-delay: 0.5s; }
+        .step-2 { animation-delay: 1.2s; font-size: 3.5rem; font-weight: 800; }
+        .step-3 { animation-delay: 2.0s; font-size: 1.3rem; font-weight: 400; opacity: 0.8; line-height: 1.6; }
+        .step-4 { animation-delay: 3.0s; }
+
+        .neon-text { background: linear-gradient(to right, var(--c-cyan), var(--c-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 20px rgba(6, 182, 212, 0.3); }
+        .logo-group { display: flex; gap: 20px; }
+        .trip-logo { height: 90px; filter: drop-shadow(0 0 10px rgba(6,182,212,0.4)); }
+
+        .enter-btn { 
+            background: transparent; color: var(--c-cyan); border: 2px solid var(--c-cyan); padding: 16px 45px; 
+            border-radius: 50px; font-family: 'Kanit'; font-size: 1.2rem; font-weight: 600; cursor: pointer;
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.2); transition: 0.4s; text-decoration: none; display: inline-block;
+        }
+        .enter-btn:hover { background: var(--c-cyan); color: #000; transform: scale(1.05); box-shadow: 0 0 40px var(--c-cyan); }
+    </style>
+</head>
+<body>
+    <script>
+        for (let i = 0; i < 30; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const s = Math.random() * 4 + 2;
+            p.style.width = s + 'px'; p.style.height = s + 'px';
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            p.style.animationDelay = (Math.random() * 5) + 's';
+            document.body.appendChild(p);
+        }
+    </script>
+
+    <div class="preload-container">
+        <div class="fade-item step-1 logo-group">
+            <img src="https://drive.google.com/thumbnail?id=1Ylg2H7pNkYpG4PfQFdF9HHOg9lvjXSNa&sz=w500" class="trip-logo">
+            <img src="https://drive.google.com/thumbnail?id=1Oxh5LnWxPBByhBGyb2oEryMQeBKX3Tkf&sz=w500" class="trip-logo">
+        </div>
+
+        <div class="fade-item step-2">
+            <span class="neon-text">IMPACT INSIGHTS</span>
+            <div style="font-size: 1.6rem; margin-top: -5px;">Gifted on Chiang-Mai 2026</div>
+        </div>
+
+        <div class="fade-item step-3">
+            "สะท้อนผลลัพธ์แห่งการเรียนรู้ เพื่อก้าวต่อไปที่เหนือกว่า" <br>
+            <span style="font-size: 1rem; opacity: 0.6;">โครงการพัฒนานักเรียนห้องเรียนพิเศษ โรงเรียนชลบุรี "สุขบท"</span>
+        </div>
+
+        <div class="fade-item step-4">
+            <a href="survey.html" class="enter-btn">เริ่มต้นการประเมินศักยภาพโครงการ</a>
+        </div>
+    </div>
+</body>
+</html>

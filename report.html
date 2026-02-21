@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Report - Gifted SKB 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --c-cyan: #06B6D4; --bg: #070A12; --glass: rgba(255,255,255,0.05); }
+    body { background: var(--bg); color: #fff; font-family: 'Kanit', sans-serif; margin: 0; padding-bottom: 50px; }
+    .navbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 25px; background: rgba(10, 14, 28, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 255, 255, 0.1); position: sticky; top: 0; z-index: 1000; }
+    .nav-left { display: flex; gap: 10px; flex: 1; }
+    .nav-logo { height: 35px; border-radius: 5px; }
+    .nav-center { flex: 2; text-align: center; }
+    .brand-title { font-weight: 800; font-size: 1.1rem; margin: 0; color: #fff; }
+    .nav-right { display: flex; gap: 15px; flex: 1; justify-content: flex-end; }
+    .menu-item { text-decoration: none; color: rgba(255, 255, 255, 0.6); font-size: 0.85rem; padding: 5px 10px; transition: 0.3s; }
+    .menu-item.active { color: var(--c-cyan); background: rgba(6, 182, 212, 0.1); border-radius: 5px; }
+    .menu-item.print-btn { color: #fbbf24; font-weight: 600; }
+    .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+    .report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .flash-card { background: var(--glass); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 30px; text-align: center; transition: 0.4s; backdrop-filter: blur(5px); }
+    .flash-card:hover { transform: translateY(-10px); border-color: var(--c-cyan); box-shadow: 0 0 30px rgba(6, 182, 212, 0.3); }
+    .card-percent { font-size: 3rem; font-weight: 800; margin: 10px 0; color: var(--c-cyan); }
+    .comment-item { background: var(--glass); padding: 15px; border-radius: 12px; border-left: 5px solid var(--c-cyan); margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-left">
+      <img src="https://drive.google.com/thumbnail?id=1Ylg2H7pNkYpG4PfQFdF9HHOg9lvjXSNa&sz=w500" class="nav-logo">
+      <img src="https://drive.google.com/thumbnail?id=1Oxh5LnWxPBByhBGyb2oEryMQeBKX3Tkf&sz=w500" class="nav-logo">
+    </div>
+    <div class="nav-center">
+      <h1 class="brand-title">รายงานสรุป Gifted on Chiang-Mai 6 - 8 Mar 2026</h1>
+    </div>
+    <div class="nav-right">
+      <a href="survey.html" class="menu-item">แบบประเมิน</a>
+      <a href="report.html" class="menu-item active">รายงานสรุป</a>
+      <a href="dashboard.html" class="menu-item">Dashboard</a>
+      <a href="export.html" class="menu-item print-btn">Print to PDF</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="report-grid" id="statsGrid"></div>
+    <div style="margin-top: 40px;">
+      <h3>💬 ข้อเสนอแนะจากนักเรียน</h3>
+      <div id="commentList"></div>
+    </div>
+  </div>
+
+  <script>
+    var API_URL = "https://script.google.com/macros/s/AKfycbzZnMqcualHUxi9Q0xiq-HZS363dRtS-NDQogFYGu_C9NvhLP3AMcc7lbTCD9ryv3k3Og/exec";
+    async function loadData() {
+      var res = await fetch(API_URL); var rows = await res.json();
+      var data = rows.slice(1);
+      var cats = [{n:"ทั่วไป",c:[1,2,3,4]},{n:"ราชพฤกษ์",c:[5,6,7]},{n:"พฤกษศาสตร์",c:[8,9,10]},{n:"NARIT",c:[11,12,13]},{n:"โป่งแยง",c:[14,15,16]}];
+      document.getElementById('statsGrid').innerHTML = cats.map(cat => {
+        var s=0, c=0; data.forEach(r => cat.c.forEach(i => { if(r[i]){ s+=Number(r[i]); c++; } }));
+        var p = (s/c/5*100).toFixed(1);
+        return `<div class="flash-card"><div>${cat.n}</div><div class="card-percent">${p}%</div></div>`;
+      }).join('');
+      document.getElementById('commentList').innerHTML = data.map(r => r[17]).filter(m => m).map(m => `<div class="comment-item">${m}</div>`).join('');
+    }
+    loadData();
+  </script>
+</body>
+</html>

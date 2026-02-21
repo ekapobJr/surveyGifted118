@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Survey - Gifted SKB 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --c-cyan: #06B6D4; --bg: #070A12; --glass: rgba(255,255,255,0.08); }
+    body { background: var(--bg); color: #fff; font-family: 'Kanit', sans-serif; margin: 0; padding-bottom: 100px; }
+    
+    /* NAVBAR - ตามโจทย์จัดกึ่งกลาง */
+    .navbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 25px; background: rgba(10, 14, 28, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 255, 255, 0.1); position: sticky; top: 0; z-index: 1000; }
+    .nav-left { display: flex; gap: 10px; flex: 1; }
+    .nav-logo { height: 35px; border-radius: 5px; }
+    .nav-center { flex: 2; text-align: center; }
+    .brand-title { font-weight: 800; font-size: 1.1rem; margin: 0; color: #fff; }
+    .nav-right { display: flex; gap: 15px; flex: 1; justify-content: flex-end; }
+    .menu-item { text-decoration: none; color: rgba(255, 255, 255, 0.6); font-size: 0.85rem; padding: 5px 10px; transition: 0.3s; }
+    .menu-item.active { color: var(--c-cyan); background: rgba(6, 182, 212, 0.1); border-radius: 5px; }
+    .menu-item.print-btn { color: #fbbf24; font-weight: 600; }
+
+    /* TAB NAVIGATION */
+    .tabs-container { background: rgba(255,255,255,0.02); padding: 10px 0; position: sticky; top: 60px; z-index: 999; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .tabs-nav { display: flex; gap: 10px; overflow-x: auto; padding: 0 15px; scrollbar-width: none; justify-content: center; }
+    .tabs-nav::-webkit-scrollbar { display: none; }
+    .tab-btn { background: var(--glass); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 8px 15px; border-radius: 20px; cursor: pointer; white-space: nowrap; font-size: 0.85rem; transition: 0.3s; }
+    .tab-btn.active { background: var(--c-cyan); color: #000; font-weight: bold; border-color: var(--c-cyan); }
+
+    .container { max-width: 600px; margin: 20px auto; padding: 0 15px; }
+    .q-item { background: var(--glass); padding: 20px; border-radius: 15px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.05); animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .rating-group { display: flex; gap: 8px; margin-top: 15px; }
+    .rate-btn { flex: 1; height: 45px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+    .rate-btn:hover { background: rgba(6, 182, 212, 0.2); }
+    .rate-btn.active { background: var(--c-cyan); color: #000; border: none; box-shadow: 0 0 15px var(--c-cyan); }
+
+    .footer { position: fixed; bottom: 0; width: 100%; padding: 15px; background: rgba(7,10,18,0.98); text-align: center; border-top: 1px solid rgba(255,255,255,0.1); }
+    .btn-submit { width: 90%; max-width: 400px; padding: 14px; border-radius: 12px; background: var(--c-cyan); border: none; font-weight: 800; cursor: pointer; font-family: 'Kanit'; }
+    textarea { width: 100%; height: 120px; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 12px; box-sizing: border-box; font-family: 'Kanit'; font-size: 1rem; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-left">
+      <img src="https://drive.google.com/thumbnail?id=1Ylg2H7pNkYpG4PfQFdF9HHOg9lvjXSNa&sz=w500" class="nav-logo">
+      <img src="https://drive.google.com/thumbnail?id=1Oxh5LnWxPBByhBGyb2oEryMQeBKX3Tkf&sz=w500" class="nav-logo">
+    </div>
+    <div class="nav-center">
+      <h1 class="brand-title">แบบประเมินความพึงพอใจ Gifted on Chiang-Mai 6 - 8 Mar 2026</h1>
+    </div>
+    <div class="nav-right">
+      <a href="survey.html" class="menu-item active">แบบประเมิน</a>
+      <a href="report.html" class="menu-item">รายงานสรุป</a>
+      <a href="dashboard.html" class="menu-item">Dashboard</a>
+      <a href="export.html" class="menu-item print-btn">Print to PDF</a>
+    </div>
+  </nav>
+
+  <div class="tabs-container">
+    <div class="tabs-nav" id="tabMenu"></div>
+  </div>
+
+  <div class="container">
+    <div id="questionArea"></div>
+    <div id="commentArea" style="display:none;">
+      <div class="q-item">
+        <b>💬 ข้อเสนอแนะและความประทับใจเพิ่มเติม</b>
+        <div style="margin-top:15px;">
+          <textarea id="comment" placeholder="พิมพ์ความรู้สึกของคุณที่นี่..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <button class="btn-submit" onclick="submitForm()">ส่งแบบประเมินเข้าระบบ</button>
+  </div>
+
+  <script>
+    var API_URL = "https://script.google.com/macros/s/AKfycbzZnMqcualHUxi9Q0xiq-HZS363dRtS-NDQogFYGu_C9NvhLP3AMcc7lbTCD9ryv3k3Og/exec";
+    
+    var surveyConfig = [
+      { id: 't1', title: '🏠 ทั่วไป', questions: ['ความสะอาดที่พัก', 'การเดินทาง/พาหนะ', 'อาหารและเครื่องดื่ม', 'การประสานงาน/ประชาสัมพันธ์'] },
+      { id: 't2', title: '🌸 ราชพฤกษ์', questions: ['ความรู้ที่ได้รับจาก Workshop', 'การบรรยายของวิทยากร', 'ความเหมาะสมของสถานที่'] },
+      { id: 't3', title: '🌿 พฤกษศาสตร์', questions: ['ความรู้ที่ได้รับจาก Workshop', 'การบรรยายของวิทยากร', 'ความเหมาะสมของสถานที่'] },
+      { id: 't4', title: '🔭 NARIT', questions: ['ความรู้ที่ได้รับจาก Workshop', 'การบรรยายของวิทยากร', 'การเข้าชมท้องฟ้าจำลอง'] },
+      { id: 't5', title: '🎢 โป่งแยง', questions: ['การได้รับประสบการณ์ใหม่', 'การฝึกทักษะชีวิต/ความกล้า', 'ความสนุกสนานและคุ้มค่า'] },
+      { id: 't6', title: '💬 ข้อเสนอแนะ', isComment: true }
+    ];
+
+    var currentTab = 't1';
+    var answers = {};
+
+    function render() {
+      // แสดงปุ่ม Tabs
+      document.getElementById('tabMenu').innerHTML = surveyConfig.map(t => 
+        `<div class="tab-btn ${t.id === currentTab ? 'active' : ''}" onclick="changeTab('${t.id}')">${t.title}</div>`
+      ).join('');
+
+      var activeTab = surveyConfig.find(t => t.id === currentTab);
+      var qArea = document.getElementById('questionArea');
+      var cArea = document.getElementById('commentArea');
+
+      if (activeTab.isComment) {
+        qArea.innerHTML = "";
+        cArea.style.display = "block";
+      } else {
+        cArea.style.display = "none";
+        qArea.innerHTML = activeTab.questions.map((q, i) => {
+          var key = currentTab + '_' + i;
+          return `
+            <div class="q-item">
+              <b>${i + 1}. ${q}</b>
+              <div class="rating-group">
+                ${[5, 4, 3, 2, 1].map(v => `
+                  <div class="rate-btn ${answers[key] === v ? 'active' : ''}" 
+                       onclick="setRate('${key}', ${v})">${v}</div>
+                `).join('')}
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function changeTab(id) {
+      currentTab = id;
+      render();
+      window.scrollTo(0,0);
+    }
+
+    function setRate(key, val) {
+      answers[key] = val;
+      render();
+    }
+
+    async function submitForm() {
+      // ตรวจสอบว่าตอบครบ 16 ข้อ (4+3+3+3+3)
+      var totalAnswered = Object.keys(answers).length;
+      if (totalAnswered < 16) {
+        alert("กรุณาตอบคำถามให้ครบทุกหมวดก่อนส่งครับ (ตอนนี้ตอบไปแล้ว " + totalAnswered + "/16 ข้อ)");
+        return;
+      }
+
+      var btn = document.querySelector('.btn-submit');
+      btn.disabled = true;
+      btn.innerText = "正在บันทึกข้อมูล... กรุณารอสักครู่";
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({
+            answers: answers,
+            comment: document.getElementById('comment').value
+          })
+        });
+        alert("บันทึกข้อมูลเรียบร้อยแล้ว ขอบคุณครับ!");
+        window.location.href = "report.html";
+      } catch (e) {
+        alert("เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง");
+        btn.disabled = false;
+        btn.innerText = "ส่งแบบประเมินเข้าระบบ";
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
